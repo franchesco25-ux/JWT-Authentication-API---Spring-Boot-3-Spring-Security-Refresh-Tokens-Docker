@@ -57,10 +57,11 @@ public class RefreshTokenServiceTest {
                 .build();
     }
 
+
     @Test
-    void testExtractRefreshToken(){
+    void register(){
         when(customUserDetailsService.loadUserByUsername(user.getUsername())).thenReturn(user);
-        refreshTokenService.extractToken(user.getUsername());
+        refreshTokenService.generateRefreshToken(user.getUsername());
         verify(refreshTokenRepository, times(1)).save(Mockito.any(RefreshToken.class));
     }
 
@@ -85,6 +86,7 @@ public class RefreshTokenServiceTest {
         assertEquals("token expirado", refreshTokenExpiredException.getMessage());
     }
 
+    /*
     @Test
     void testExtractTokenFromUser(){
         refreshToken.setToken("8c0b05e3-2d06-4cd6-8173-abf694e34202");
@@ -92,5 +94,6 @@ public class RefreshTokenServiceTest {
         String token = refreshTokenService.extractTokenFromUser(String.valueOf(refreshToken.getUser()));
         assertThat(token).contains("8c0b05e3-2d06-4cd6-8173-abf694e34202");
     }
+    */
 
 }

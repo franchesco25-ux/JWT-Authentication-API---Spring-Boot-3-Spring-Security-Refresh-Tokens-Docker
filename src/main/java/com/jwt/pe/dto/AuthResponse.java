@@ -1,12 +1,11 @@
 package com.jwt.pe.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Builder
 @Data
+@Getter
+
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuthResponse {

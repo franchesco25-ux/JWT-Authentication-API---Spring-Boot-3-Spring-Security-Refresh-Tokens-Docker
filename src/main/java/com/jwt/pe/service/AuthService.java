@@ -4,12 +4,14 @@ import com.jwt.pe.dto.AuthResponse;
 import com.jwt.pe.dto.request.LoginRequest;
 import com.jwt.pe.dto.request.RefreshTokenRequest;
 import com.jwt.pe.dto.request.RegisterRequest;
+import com.jwt.pe.mapper.UserMapper;
 import com.jwt.pe.model.RefreshToken;
 import com.jwt.pe.model.User;
 import com.jwt.pe.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,9 +20,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private final CustomUserDetailsService customUserDetailsService;
-
     private final UserRepository userRepository;
+
+    private final UserMapper userMapper;
 
     private final JwtService jwtService;
 
@@ -31,27 +33,23 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     public AuthResponse register(RegisterRequest registerRequest) {
-        User user = User.builder()
-                .email(registerRequest.email())
-                .password(passwordEncoder.encode(registerRequest.password()))
-                .username(registerRequest.username())
-                .build();
-
+        User user = userMapper.toUser(registerRequest);
+        user.setPassword(passwordEncoder.encode(registerRequest.password()));
         userRepository.save(user);
         return AuthResponse.builder()
                 .token(jwtService.getToken(user))
-                .refreshToken(refreshTokenService.extractToken(user.getUsername()))
+                .refreshToken(refreshTokenService.generateRefreshToken(user.getUsername()))
                 .build();
     }
 
     public AuthResponse login(LoginRequest loginRequest) {
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.username(), loginRequest.password()));
-        UserDetails userDetails = customUserDetailsService.loadUserByUsername(loginRequest.username());
+        Authentication authenticate = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.username(), loginRequest.password()));
+        UserDetails userDetails = (UserDetails) authenticate.getPrincipal();
         String token = jwtService.getToken(userDetails);
-        return AuthResponse.builder()
-                .token(token)
-                .refreshToken(refreshTokenService.extractTokenFromUser(userDetails.getUsername()))
-                .build();
+            return AuthResponse.builder()
+                    .token(token)
+                    .refreshToken(refreshTokenService.generateRefreshToken(userDetails.getUsername()))
+                    .build();
     }
 
     public AuthResponse refreshToken(RefreshTokenRequest refreshTokenRequest){

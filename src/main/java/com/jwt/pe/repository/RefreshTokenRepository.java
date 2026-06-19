@@ -14,5 +14,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Inte
 
     Optional<RefreshToken> findByToken(String token);
 
-    Optional<RefreshToken> findByUser_Username(String username);
+    void deleteByToken(String token);
+
+    Optional<RefreshToken> findByUser(User user);
 }

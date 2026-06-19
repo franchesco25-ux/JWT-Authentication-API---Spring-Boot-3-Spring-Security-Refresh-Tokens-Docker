@@ -39,7 +39,7 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        token = auth.substring(8);
+        token = auth.substring(7);
         user = jwtService.extractUsernameFromToken(token);
 
         if(user!= null && SecurityContextHolder.getContext().getAuthentication()==null){
